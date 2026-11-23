@@ -67,8 +67,7 @@ let usernames: [String] = []
 
 // Value Type
 /// Arrays are value types (structs).
-/// They use Copy-on-Write (CoW), meaning the underlying storage
-/// is shared until one of the copies is modified.
+/// They use Copy-on-Write (CoW), meaning the underlying storage, is shared until one of the copies is modified.
 
 var original = ["A", "B", "C"]
 var copied = original
@@ -173,6 +172,37 @@ let londonOlympics = olympics[2012, default: "Unknown"]
 /// Just like Arrays, Dictionaries come with built-in functionality.
 let numberOfHeights = heights.count
 // heights.removeAll() // Clears all items in the dictionary
+
+/// simple example (dictionary)
+// 1. Creating a Dictionary [Key: Value] -> [ProductCode: Stock]
+var warehouseStock: [String: Int] = [
+    "IPH15": 10,
+    "MBP14": 5,
+    "AIRPODS": 20
+]
+
+// 2. Adding & Updating Data
+warehouseStock["IPAD"] = 8          // New key -> automatically added
+warehouseStock["IPH15"] = 9         // Existing key -> automatically overwrites the old value
+
+// 3. Safely Reading Data
+// Using standard subscript returns an Optional (Int?) because the key might not exist
+if let macbookStock = warehouseStock["MBP14"] {
+    print("MacBook Pro Stock: \(macbookStock)")
+}
+
+// INDUSTRY PRACTICE: Using 'default' to avoid unwrapping Optionals
+let watchStock = warehouseStock["WATCH", default: 0]
+print("Apple Watch Stock: \(watchStock)") // Output: 0 (won't crash even though the "WATCH" key doesn't exist)
+
+// 4. Deleting Data
+warehouseStock["AIRPODS"] = nil     // Assigning nil automatically removes the key from the Dictionary
+
+// 5. Looping Through a Dictionary
+print("\n--- Remaining Warehouse Stock ---")
+for (code, quantity) in warehouseStock {
+    print("Product \(code) has \(quantity) units remaining")
+}
 
 // MARK: 3. Set
 /// A Set stores distinct values of the same type in an unordered collection.
@@ -279,6 +309,58 @@ Need to find values using an identifier?
 Need unique values with fast membership checks?
 → Set
 */
+
+// MARK: Simple implementation of array, dictionary, set
+struct Transaction {
+    let id: String
+    let category: String
+    let amount: Int
+}
+
+// Raw data from API (notice TX01 appears twice due to a server bug)
+let apiData: [Transaction] = [
+    Transaction(id: "TX01", category: "Food", amount: 50_000),
+    Transaction(id: "TX02", category: "Transport", amount: 25_000),
+    Transaction(id: "TX01", category: "Food", amount: 50_000), // Duplicate!
+    Transaction(id: "TX03", category: "Food", amount: 75_000),
+    Transaction(id: "TX04", category: "Bills", amount: 300_000)
+]
+
+// STEP 1: Filter out duplicates using a Set
+var processedIDs: Set<String> = []
+var cleanTransactions: [Transaction] = []
+
+for tx in apiData {
+    // .insert() on a Set returns a tuple (inserted: Bool, memberAfterInsert)
+    // 'inserted' is true if it's new data, and false if it already exists!
+    if processedIDs.insert(tx.id).inserted {
+        cleanTransactions.append(tx)
+    }
+}
+
+print("Data count after cleanup:", cleanTransactions.count) // 4 (duplicate TX01 discarded)
+
+// STEP 2: Calculate total expenses per category using a Dictionary
+var totalPerCategory: [String: Int] = [:]
+
+for tx in cleanTransactions {
+    // Get current total (default to 0 if not yet present), then add the new amount
+    totalPerCategory[tx.category, default: 0] += tx.amount
+}
+
+print("\n--- Expense Summary ---")
+for (category, total) in totalPerCategory {
+    print("\(category): Rp\(total)")
+}
+
+/**
+ --- Expense Summary ---
+ Food: Rp125000
+ Transport: Rp25000
+ Bills: Rp300000
+ */
+
+// ========================================================================================================================
 
 // MARK: - Additional Knowledge
 /// When a dictionary is declared with let, it is immutable. Why not just use `enum` instead?
