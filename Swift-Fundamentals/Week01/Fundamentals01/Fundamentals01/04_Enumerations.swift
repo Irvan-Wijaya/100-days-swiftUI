@@ -16,7 +16,7 @@ enum Direction {
 // MARK: 2. Creating Enum Values
 let currentDirection = Direction.north
 
-// Type inference allows the shorthand syntax.
+// Type Annotation allows the shorthand syntax.
 let nextDirection: Direction = .east
 
 // MARK: 3. Why Use Enums?
@@ -65,7 +65,6 @@ case .cash:
 
 case .creditCard:
     print("Credit Card")
-
 }
 */
 
@@ -89,7 +88,6 @@ case .yellow:
 
 case .green:
     print("Go")
-
 }
 */
 
@@ -99,9 +97,10 @@ case .green:
 
 // MARK: 7. Value Type
 /// Enumerations are value types. Assigning an enum copies the value.
+/// Enums are value types copied immediately on the stack, whereas Copy-on-Write is reserved for large dynamic collections like Arrays, Dictionary, etc.
 
 let current = TrafficLight.red
-//let copied = current
+// let copied = current
 
 // MARK: 8. Best Practices
 /// Group only related values together.
@@ -114,7 +113,7 @@ enum LoginState {
 }
 
 /// Prefer descriptive singular names.
-//enum Direction { }
+// enum Direction { }
 
 /// Better than
 enum Directions { }
@@ -164,10 +163,22 @@ case .failure(let message):
 /// `Codable` allows the enum to be automatically converted to and from other data formats, most notably JSON.
 /// - The enum must have a defined `RawValue` (e.g., `String` or `Int`) so Swift knows how to map the data during encoding and decoding.
 /// - It eliminates the need to write custom parsing logic when integrating with APIs or local storage.
+///
+/// If the backend introduces a new string not yet listed in the enum, standard Codable throws an error.
+/// Adding an `unknown` fallback case prevents the entire API response from failing to decode.
+
 enum OrderStatus: String, Codable {
     case pending = "PENDING_PAYMENT"
     case processing = "IN_PROCESS"
     case shipped = "SHIPPED"
+    case unknown
+    
+    /// Implementing a custom init(from decoder:) overrides Swift's default strict Codable decoding, allowing unknown API values to safely fall back to .unknown instead of throwing an error."
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let rawString = try container.decode(String.self)
+        self = OrderStatus(rawValue: rawString) ?? .unknown
+    }
 }
 
 // Example: Decoding/Converting a String from an API into an Enum instance
@@ -249,6 +260,40 @@ case .creditCard(let digits):
     // Extracts the dynamic card digits string
     print("Charging the credit card ending in \(digits)")
 }
+
+// MARK: - Computed Properties & Methods
+/// Enums cannot have stored properties, but they CAN have computed properties and methods.
+/// This keeps UI logic (titles, badge colors, icons) encapsulated inside the enum instead of scattering switch statements across Views.
+
+enum MembershipTier {
+    case free
+    case pro
+
+    var badgeTitle: String {
+        switch self {
+        case .free: return "Free Member"
+        case .pro:  return "Pro Member"
+        }
+    }
+
+    var badgeColorHex: String {
+        switch self {
+        case .free: return "#808080" // Gray
+        case .pro:  return "#800000" // Maroon
+        }
+    }
+
+    func hasPremiumAccess() -> Bool {
+        return self == .pro
+    }
+}
+
+let userTier = MembershipTier.pro
+print(userTier.badgeTitle)        // "Pro Member"
+print(userTier.badgeColorHex)     // "#800000"
+print(userTier.hasPremiumAccess()) // true
+
+// =================================================================================
 
 // MARK: - Summary
 /*
