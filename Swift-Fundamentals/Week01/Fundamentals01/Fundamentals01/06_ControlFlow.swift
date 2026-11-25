@@ -55,8 +55,12 @@ if state == .idle {
 }
 */
 
-/// Consider using `switch` instead.
+/// Switch to a better control flow when you hit these 3 signs:
+/// - Evaluating enums or fixed discrete values → Use `switch` for compiler exhaustiveness checks.
+/// - Validating prerequisites at the start of a function → Use `guard` for early exit and flat, readable code (avoid nested "pyramid of doom").
+/// - Assigning a simple value based on a condition → Use the ternary operator (`? :`) or an `if` expression instead of a mutable `var`.
 
+/// Consider using `switch` instead.
 // MARK: 2. Switch Statements
 /// `switch` compares a value against multiple known possibilities.
 ///
@@ -147,6 +151,10 @@ if hasCameraPermission {
     print("Request Permission")
 }
 
+/// Rule of Thumb: `if-else` vs Ternary (`? :`)
+/// - Use `if-else` when executing actions / side effects (e.g., calling functions, navigation).
+/// - Use ternary (`? :`) ONLY when assigning or returning a single value. Ex: let buttonTitle = hasCameraPermission ? "Open" : "Allow"
+
 /// Application State
 switch state {
 case .idle:
@@ -160,25 +168,34 @@ case .failure:
 }
 
 // MARK: 6. Best Practices
-/// ✔️ Prefer positive conditions.
-if isLoggedIn {
+/// 1. Prefer positive conditions (avoid double negatives with `!`).
+/// ✖️ Harder to read:
+// if !isGuest { ... } else { ... }
 
+/// ✔️ Easier to read:
+if isLoggedIn {
+    print("Show Home")
+} else {
+    print("Show Login")
 }
 
-/// Better than
+/// 2. Prefer early exits (`guard`) for complex functions to avoid nested "pyramid of doom".
+/// (Covered in detail in the `guard` chapter.)
 
-// if !isGuest {
-/// ✔️ Prefer early exits (guard)
-/// for complex functions.
-/// (Covered in a later chapter.)
+/// 3. Prefer `switch` when working with enums for compiler exhaustiveness checks.
 
-/// ✔️ Prefer switch when working with enums.
-/// ✔️ Keep conditions simple.
+/// 4. Keep conditions simple — extract complex boolean logic into a descriptive computed property.
+/// ✖️ Hard to grasp the business intent at a glance:
+// if age > 18 && hasPermission && !isSuspended && isVerified { ... }
 
-/// Instead of:
+/// ✔️ Self-documenting and reusable:
+var canAccessFeature: Bool {
+    age > 18 && hasPermission && !isSuspended && isVerified
+}
 
-// if age > 18 && hasPermission && !isSuspended && isVerified ...
-/// Consider extracting business logic into a computed property or helper function.
+if canAccessFeature {
+    print("Open Feature")
+}
 
 // MARK: 7. Common Mistakes
 /// ✖️ Comparing booleans with true/false.
