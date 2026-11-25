@@ -293,6 +293,34 @@ print(userTier.badgeTitle)        // "Pro Member"
 print(userTier.badgeColorHex)     // "#800000"
 print(userTier.hasPremiumAccess()) // true
 
+// MARK: - Custom Initializer (`init`) in Enums
+/// Developers write a custom `init` in an enum to encapsulate mapping logic (using `switch`)
+/// when converting raw external data (like HTTP status codes or API strings) into a clean, type-safe enum case.
+/// Golden Rule: Every execution path inside `init` MUST assign a valid case to `self` (or `return nil` if using `init?`).
+
+enum APIErrorType {
+    case unauthorized
+    case notFound
+    case serverError
+    case unknown
+
+    // Custom init maps an HTTP status code (Int) into a clean enum case
+    init(statusCode: Int) {
+        switch statusCode {
+        case 401, 403:
+            self = .unauthorized
+        case 404:
+            self = .notFound
+        case 500...599:
+            self = .serverError
+        default:
+            self = .unknown // Ensures `self` always gets a valid case
+        }
+    }
+}
+// Usage in Networking / ViewModel:
+let errorType = APIErrorType(statusCode: 502) // Automatically resolves to .serverError
+
 // =================================================================================
 
 // MARK: - Summary
