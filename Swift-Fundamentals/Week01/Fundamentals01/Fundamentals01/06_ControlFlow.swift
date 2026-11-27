@@ -5,7 +5,12 @@ import Foundation
 /// Control Flow determines the order in which code executes. Almost every application—from banking apps to games—relies on control flow to make decisions, repeat tasks, and respond to user interactions.
 /// From an engineering perspective, choosing the right control flow improves readability, maintainability, and reduces logical bugs.
 
-// MARK: 1. Decision Making with if
+
+// ============================================================================
+// PART 1: CONDITIONAL STATEMENTS (`if`, `switch`, & Ternary Operator)
+// ============================================================================
+
+// MARK: 1.1 Decision Making with `if`
 /// `if` executes a block of code only when a condition evaluates to `true`.
 ///
 /// Why?
@@ -59,9 +64,11 @@ if state == .idle {
 /// - Evaluating enums or fixed discrete values → Use `switch` for compiler exhaustiveness checks.
 /// - Validating prerequisites at the start of a function → Use `guard` for early exit and flat, readable code (avoid nested "pyramid of doom").
 /// - Assigning a simple value based on a condition → Use the ternary operator (`? :`) or an `if` expression instead of a mutable `var`.
-
+///
 /// Consider using `switch` instead.
-// MARK: 2. Switch Statements
+
+
+// MARK: 1.2 `switch` Statements
 /// `switch` compares a value against multiple known possibilities.
 ///
 /// Why?
@@ -95,7 +102,8 @@ case .failure:
 /// Swift requires every enum case to be handled.
 /// If a new enum case is added, every switch must be updated. This prevents forgotten business logic and makes refactoring safer.
 
-// MARK: 3. Ternary Conditional Operator
+
+// MARK: 1.3 Ternary Conditional Operator
 /// A shorthand form of if-else.
 ///
 /// Syntax:
@@ -115,27 +123,30 @@ let message = age >= 18
 let title = isLoading ? "Loading..." : hasError ? "Retry" : "Continue"
 /// Prefer if-else when the logic becomes difficult to read.
 
-// MARK: 4. Choosing the Right Tool
+
+// MARK: 1.4 Choosing the Right Tool
 /// Use `if`
 /// • Two or three conditions.
 /// • Complex boolean expressions.
 /// • Range checking.
 /// • Independent conditions.
-
+///
 /// Use `switch`
 /// • Multiple known cases.
 /// • Enum values.
 /// • Pattern matching.
 /// • State management.
-
+///
 /// Use ternary
 /// • Simple value assignment.
 /// • One-line conditional expressions.
 ///
 /// Avoid using ternary for complex business logic.
 
-// MARK: 5. Engineering Perspective
+
+// MARK: 1.5 Engineering Perspective
 /// Real-world examples:
+
 /// Authentication
 if isLoggedIn {
     print("Home Screen")
@@ -153,7 +164,7 @@ if hasCameraPermission {
 
 /// Rule of Thumb: `if-else` vs Ternary (`? :`)
 /// - Use `if-else` when executing actions / side effects (e.g., calling functions, navigation).
-/// - Use ternary (`? :`) ONLY when assigning or returning a single value. Ex: let buttonTitle = hasCameraPermission ? "Open" : "Allow"
+/// - Use ternary (`? :`) ONLY when assigning or returning a single value. Ex: `let buttonTitle = hasCameraPermission ? "Open" : "Allow"`
 
 /// Application State
 switch state {
@@ -167,7 +178,8 @@ case .failure:
     print("Show Error")
 }
 
-// MARK: 6. Best Practices
+
+// MARK: 1.6 Best Practices
 /// 1. Prefer positive conditions (avoid double negatives with `!`).
 /// ✖️ Harder to read:
 // if !isGuest { ... } else { ... }
@@ -180,7 +192,7 @@ if isLoggedIn {
 }
 
 /// 2. Prefer early exits (`guard`) for complex functions to avoid nested "pyramid of doom".
-/// (Covered in detail in the `guard` chapter.)
+/// (Covered in detail in Part 4.)
 
 /// 3. Prefer `switch` when working with enums for compiler exhaustiveness checks.
 
@@ -197,7 +209,8 @@ if canAccessFeature {
     print("Open Feature")
 }
 
-// MARK: 7. Common Mistakes
+
+// MARK: 1.7 Common Mistakes
 /// ✖️ Comparing booleans with true/false.
 // if isLoggedIn == true
 
@@ -208,26 +221,27 @@ if isLoggedIn {
 
 /// ✖️ Nested if statements that are too deep. Prefer early return (guard) or split logic into smaller functions.
 
-// MARK: - Summary
+
+// MARK: 1.8 Part 1 Summary
 /*
 if
 ────────────────────────────
-• Best for simple decisions.
-• Handles boolean expressions.
-• Ideal for 2–3 conditions.
+- Best for simple decisions.
+- Handles boolean expressions.
+- Ideal for 2–3 conditions.
 
 switch
 ────────────────────────────
-• Best for multiple known cases.
-• Perfect with enums.
-• Compiler checks exhaustiveness.
-• More maintainable than long else-if chains.
+- Best for multiple known cases.
+- Perfect with enums.
+- Compiler checks exhaustiveness.
+- More maintainable than long else-if chains.
 
 Ternary Operator
 ────────────────────────────
-• Best for simple value assignment.
-• Improves conciseness.
-• Avoid nested ternary expressions.
+- Best for simple value assignment.
+- Improves conciseness.
+- Avoid nested ternary expressions.
 
 Rule of Thumb
 ────────────────────────────
@@ -241,8 +255,10 @@ Need to assign one value based on one condition?
 → Ternary
 */
 
-// MARK: 2. Loop Statements
 
+// ============================================================================
+// PART 2: LOOP STATEMENTS (`for-in`, `.forEach`, `while`, `repeat-while`)
+// ============================================================================
 /// Loops repeatedly execute a block of code until a condition is met or every element in a collection has been processed.
 ///
 /// Why?
@@ -256,7 +272,7 @@ Need to assign one value based on one condition?
 /// - Validating multiple inputs.
 /// - Updating UI models.
 
-// MARK: 2.1 for-in Loop
+// MARK: 2.1 `for-in` Loop
 /// `for-in` iterates through every element in a collection.
 ///
 /// Why?
@@ -270,11 +286,6 @@ Need to assign one value based on one condition?
 /// - Processing Sets.
 /// - Iterating ranges.
 
-let fruits = ["Apple", "Banana", "Orange"]
-for fruit in fruits {
-    print(fruit)
-}
-
 // MARK: Ranges
 /// Closed Range (...)
 for number in 1...5 {
@@ -287,6 +298,32 @@ for number in 1..<5 {
     print(number)
 }
 /// Output: 1 2 3 4
+
+// MARK: Stride
+/// 0, 5, 10 (`to`: excludes the end value; `through`: includes the end value)
+for second in stride(from: 0, to: 10, by: 5) {
+    print("Timer: \(second)s")
+}
+/// Output:
+/// Timer: 0s
+/// Timer: 5s
+
+// MARK: Enumerated
+/// Use `enumerated()` when both the index and element are required.
+let fruits = ["Apple", "Banana", "Orange"]
+for (index, fruit) in fruits.enumerated() {
+    print("\(index): \(fruit)")
+}
+
+// MARK: Inline Filtering (`where`)
+/// Filtering elements directly within the `for` line, without needing to write an `if` statement inside the block:
+let scores = [60, 85, 92, 70]
+for (index, score) in scores.enumerated() where score >= 80 {
+    print("\(index): \(score)")
+}
+/// Output:
+/// 1: 85
+/// 2: 92
 
 // MARK: Dictionary Iteration
 let employee = [
@@ -302,17 +339,53 @@ let languages: Set<String> = ["Swift", "Kotlin", "Java"]
 for language in languages {
     print(language)
 }
-/// Note:
-/// Sets are unordered. The iteration order is not guaranteed.
+/// Note: Sets are unordered. The iteration order is not guaranteed.
 
-// MARK: Enumerated
-/// Use `enumerated()` when both the index and element are required.
 
-for (index, fruit) in fruits.enumerated() {
-    print("\(index): \(fruit)")
+// MARK: 2.2 `for-in` vs `.forEach`
+/// Rule of Thumb: Always default to `for-in`. Use `.forEach` only at the end of functional chains.
+///
+/// 1. Use `for-in` when:
+///    - You need `break` or `continue` to control loop execution.
+///    - You need `return` to exit the enclosing function immediately.
+///    - You want to filter directly using `where` (e.g., `for item in items where item.isValid`).
+///
+/// 2. Use `.forEach` when:
+///    - Appending a side effect at the end of a chain (`.filter { ... }.map { ... }.forEach { ... }`).
+///    - Passing an existing function directly as a closure (e.g., `emails.forEach(sendReceipt)`).
+///    - Warning: `return` inside `.forEach` only skips the current iteration (like `continue`), NOT the outer function.
+
+// MARK: Comparison: `for-in` vs `.forEach` (Skipping Items & `return` Behavior)
+let rawScores = [80, -10, 95, -5, 100]
+
+// 1. Using `for-in` (Recommended)
+/// - `continue` skips the current item and moves to the next iteration.
+/// - `return` exits the ENTIRE enclosing function immediately.
+func processScoresWithForIn(_ scores: [Int]) {
+    for score in scores {
+        if score < 0 {
+            continue // Skips -10 and -5, continues printing 95 and 100
+        }
+        print("Valid score: \(score)")
+    }
+    print("Finished processing all scores")
 }
 
-// MARK: 2.2 while Loop
+// 2. Using `.forEach`
+/// - `continue` is a compile-time error.
+/// - `return` ONLY exits the current closure call (behaves like `continue`), NOT the outer function.
+func processScoresWithForEach(_ scores: [Int]) {
+    scores.forEach { score in
+        if score < 0 {
+            return // Acts like `continue` — skips -10 and -5, still prints 95 and 100
+        }
+        print("Valid score: \(score)")
+    }
+    print("Finished processing all scores") // Still executes!
+}
+
+
+// MARK: 2.3 `while` Loop
 /// `while` repeatedly executes a block while its condition remains true.
 ///
 /// Why?
@@ -327,95 +400,50 @@ while retryCount < 3 {
     retryCount += 1
 }
 
-// MARK: 2.3 repeat-while
+
+// MARK: 2.4 `repeat-while` Loop
 /// `repeat-while` executes the body first, then checks the condition. It always executes at least once.
 
 var number = 5
 repeat {
     print(number)
 } while number < 3
-
 /// Output: 5
 
-// MARK: 3. Loop Control Statements
-/// Loop control statements alter the normal execution flow of loops.
 
-// MARK: break
-/// `break` immediately exits the current loop.
-
-for number in 1...10 {
-    if number == 5 {
-        break
-    }
-    print(number)
-}
-
-/// Output:
-/// 1
-/// 2
-/// 3
-/// 4
-
-/// When?
-/// - Stop searching once the target is found.
-/// - Exit early to improve performance.
-
-// MARK: continue
-/// `continue` skips the current iteration and moves directly to the next one.
-
-for number in 1...5 {
-    if number == 3 {
-        continue
-    }
-    print(number)
-}
-
-/// Output:
-/// 1
-/// 2
-/// 4
-/// 5
-
-/// When?
-/// Skip invalid data while continuing to process the remaining elements.
-
-// MARK: Choosing the Right Loop
-/// for-in
+// MARK: 2.5 Choosing the Right Loop
+/// `for-in`
 /// • Preferred loop in Swift.
 /// • Iterating collections.
 /// • Known number of iterations.
 ///
-/// while
+/// `while`
 /// • Unknown number of iterations.
 /// • Waiting for a condition.
 /// • Retry logic.
 ///
-/// repeat-while
+/// `repeat-while`
 /// • Execute at least once.
 /// • Rarely used.
 
-// MARK: Engineering Perspective
-/// Example 1
-/// Displaying a transaction list.
 
-let transactions = ["Transfer", "Top Up","Payment"]
+// MARK: 2.6 Engineering Perspective
+/// Example 1: Displaying a transaction list.
+let transactions = ["Transfer", "Top Up", "Payment"]
 
 for transaction in transactions {
     print(transaction)
 }
-/// Example 2
-/// Retry API request.
 
+/// Example 2: Retry API request.
 var attempts = 0
 while attempts < 3 {
     print("Calling API...")
     attempts += 1
 }
 
-/// Example 3
-/// Skip invalid records.
-
-let scores = [
+/// Example 3: Skip invalid records.
+let recordScores = [
     80,
     -1,
     95,
@@ -423,37 +451,35 @@ let scores = [
     100
 ]
 
-for score in scores {
+for score in recordScores {
     if score < 0 {
         continue
     }
     print(score)
 }
 
-// MARK: Best Practices
+
+// MARK: 2.7 Best Practices
 /// ✔️ Prefer `for-in` over index-based loops.
 for fruit in fruits {
     print(fruit)
 }
 
 /// Better than:
-
 /*
 for i in 0..<fruits.count {
     print(fruits[i])
 }
 */
-
 /// unless the index is actually needed.
+
 /// ✔️ Use `enumerated()` when both index and value are required.
 /// ✔️ Prefer meaningful variable names.
-
 for transaction in transactions {
 
 }
 
-/// Better than
-
+/// Better than:
 /*
 for item in transactions {
 
@@ -461,19 +487,16 @@ for item in transactions {
 */
 
 /// ✔️ Keep loop bodies small.
+/// If the loop becomes too complex, move the logic into a separate function.
 
-/// If the loop becomes too complex,
-/// move the logic into a separate function.
 
-// MARK: Common Mistakes
-
+// MARK: 2.8 Common Mistakes
 /// ✖️ Infinite Loop
 /*
 while true {
 
 }
 */
-
 /// Always ensure the condition eventually becomes false.
 
 /// ✖️ Off-by-one Error -> Index out of range
@@ -482,35 +505,116 @@ for i in 0...fruits.count {
 
 }
 */
-
-/// This crashes because the last valid index is count - 1.
+/// This crashes because the last valid index is `count - 1`.
 /// Prefer iterating directly over the collection.
 
-// MARK: Summary
+
+// ============================================================================
+// PART 3: LOOP CONTROL STATEMENTS (`break`, `continue`, vs `return`)
+// ============================================================================
+/// Loop control statements alter the normal execution flow of loops.
+
+// MARK: 3.1 `break`
+/// `break` immediately exits the current loop.
+///
+/// When?
+/// - Stop searching once the target is found.
+/// - Exit early to improve performance.
+
+for number in 1...10 {
+    if number == 5 {
+        break
+    }
+    print(number)
+}
+/// Output: 1, 2, 3, 4
+
+
+// MARK: 3.2 `continue`
+/// `continue` skips the current iteration and moves directly to the next one.
+///
+/// When?
+/// - Skip invalid data while continuing to process the remaining elements.
+
+for number in 1...5 {
+    if number == 3 {
+        continue
+    }
+    print(number)
+}
+/// Output: 1, 2, 4, 5
+
+
+// MARK: 3.3 Comparison: `continue`, `break`, vs `return`
+/// - `continue`: Skips the CURRENT iteration and moves to the next item.
+/// - `break`: Terminates the ENTIRE loop and continues executing code AFTER the loop.
+/// - `return`: Exits the ENTIRE enclosing function immediately (code after the loop will NOT run).
+
+let numbers = [1, 2, 3, 4, 5]
+
+// 1. `continue` — Skip a specific item
+func demoContinue() {
+    for number in numbers {
+        if number == 3 {
+            continue // Skips 3, continues with 4 and 5
+        }
+        print(number) // Prints: 1, 2, 4, 5
+    }
+    print("Done") // Runs
+}
+
+// 2. `break` — Stop the loop early
+func demoBreak() {
+    for number in numbers {
+        if number == 3 {
+            break // Exits the loop at 3
+        }
+        print(number) // Prints: 1, 2
+    }
+    print("Done") // Runs (loop stopped, but function continues)
+}
+
+// 3. `return` — Exit the entire function early
+func demoReturn() {
+    for number in numbers {
+        if number == 3 {
+            return // Exits `demoReturn()` immediately at 3
+        }
+        print(number) // Prints: 1, 2
+    }
+    print("Done") // NEVER runs
+}
+
+
+// MARK: 3.4 Part 2 & 3 Summary (Loops & Control Statements)
 /*
 for-in
 ────────────────────────────
-• Preferred loop in Swift.
-• Best for collections.
-• Safe and readable.
+- Preferred loop in Swift.
+- Best for collections.
+- Safe and readable.
 
 while
 ────────────────────────────
-• Unknown number of iterations.
-• Retry and polling.
+- Unknown number of iterations.
+- Retry and polling.
 
 repeat-while
 ────────────────────────────
-• Executes at least once.
-• Rarely used.
+- Executes at least once.
+- Rarely used.
 
 break
 ────────────────────────────
-• Immediately exits the loop.
+- Immediately exits the loop.
 
 continue
 ────────────────────────────
-• Skips the current iteration.
+- Skips the current iteration.
+
+return
+────────────────────────────
+- Exits the entire enclosing function immediately.
 
 Rule of Thumb
 ────────────────────────────
@@ -523,7 +627,7 @@ Waiting until a condition changes?
 Need to execute once before checking?
 → repeat-while
 
-Need to stop immediately?
+Need to stop the loop immediately?
 → break
 
 Need to skip one iteration?
@@ -531,20 +635,23 @@ Need to skip one iteration?
 */
 
 
-// MARK: 4. Optional Binding
+// ============================================================================
+// PART 4: OPTIONAL BINDING & PATTERN MATCHING
+// ============================================================================
 /// Optional Binding safely unwraps an Optional value. It combines two operations:
 /// 1. Check whether the Optional contains a value.
 /// 2. Bind the unwrapped value to a new constant.
 ///
 /// Common forms:
-/// - if let
-/// - guard let
+/// - `if let`
+/// - `guard let`
 ///
 /// Why?
-/// Optionals may contain a value or nil. Swift prevents direct access to an Optional's underlying value until the possibility of nil has been handled.
+/// Optionals may contain a value or `nil`. Swift prevents direct access to an Optional's underlying value until the possibility of `nil` has been handled.
 
-// MARK: 4.1 if let
+// MARK: 4.1 `if let`
 /// Use `if let` when the logic should execute only when the Optional contains a value.
+
 let username: String? = "John"
 if let username {
     print("Welcome \(username)")
@@ -568,12 +675,13 @@ if let token, let userID {
 }
 
 // MARK: Optional Binding with Conditions
-let age: Int? = 24
-if let age, age >= 18 {
+let optionalAge: Int? = 24
+if let optionalAge, optionalAge >= 18 {
     print("User is an adult")
 }
 
-// MARK: 4.2 guard let
+
+// MARK: 4.2 `guard let`
 /// Use `guard let` when a value is required for the current scope to continue.
 /// If the condition fails, the `else` block must exit the current scope.
 
@@ -585,8 +693,8 @@ func submitTransfer(token: String?) {
 }
 /// After the guard succeeds, `token` remains available throughout the rest of the function.
 
-// MARK: Why guard?
-/// `guard` is especially useful for validating prerequisites at the beginning  of a function. It prevents deeply nested `if` statements.
+// MARK: Why `guard`?
+/// `guard` is especially useful for validating prerequisites at the beginning of a function. It prevents deeply nested `if` statements.
 func processPayment(token: String?, amount: Decimal?, accountID: String?) {
     guard let token else {
         return
@@ -604,7 +712,6 @@ func processPayment(token: String?, amount: Decimal?, accountID: String?) {
     // Main business logic remains flat
     print("Payment:", token, amount, accountID)
 }
-
 
 // MARK: Industry Example - Networking
 func handleResponse(data: Data?, response: URLResponse?, error: Error?) {
@@ -631,28 +738,28 @@ func handleResponse(data: Data?, response: URLResponse?, error: Error?) {
     decode(data)
 }
 
-
-// MARK: if let vs guard let
+// MARK: `if let` vs `guard let`
 /// `if let`: "If the value exists, execute this logic."
 if let imageURL {
     imageView.load(imageURL)
 }
 
-/// `guard let`: "This value is required.  If it is unavailable, stop."
+/// `guard let`: "This value is required. If it is unavailable, stop."
 guard let imageURL else {
     return
 }
 imageView.load(imageURL)
 
-// MARK: 4.3 Nil-Coalescing
+
+// MARK: 4.3 Nil-Coalescing (`??`)
 /// Use `??` when a simple fallback value is sufficient.
 
 let displayName = username ?? "Guest"
 /// Rule: Need a block of logic?
-/// → if let / guard let
+/// → `if let` / `guard let`
 ///
 /// Need a simple fallback value?
-/// → ??
+/// → `??`
 
 /*
 Example:
@@ -670,30 +777,33 @@ Only a fallback value is needed, so nil-coalescing is simpler.
 */
 
 
-// MARK: 4.4 if case
+// MARK: 4.4 `if case`
 /// `if case` is useful for matching a specific enum case and extracting its associated value.
-enum LoginState {
+enum AuthState {
     case idle
     case loading
     case success(String)
     case failure(Error)
 }
 
-let state = LoginState.success("John")
-if case let .success(username) = state {
+let authState = AuthState.success("John")
+if case let .success(username) = authState {
     print("Logged in as:", username)
 }
 
-// MARK: 4.5 guard case
-/// `guard case` works similarly, but exits early if the pattern doesn't match. validation is the state status .success ? print : return
-func handleLogin(state: LoginState) {
+
+// MARK: 4.5 `guard case`
+/// `guard case` works similarly, but exits early if the pattern doesn't match.
+/// Validation: is the state `.success`? Continue : return.
+func handleLogin(state: AuthState) {
     guard case let .success(username) = state else {
-        return // << FALSE condition, if status false or loading (not .success)
+        return // << FALSE condition, if status is .idle, .loading, or .failure (not .success)
     }
     print("Continue with:", username)
 }
 
-// MARK: Engineer Perspective
+
+// MARK: 4.6 Engineering Perspective
 /// Prefer `if let` when:
 /// - Both success and failure paths are meaningful.
 /// - The value is only needed inside a specific block.
@@ -710,7 +820,8 @@ func handleLogin(state: LoginState) {
 /// Prefer `if case` / `guard case` when:
 /// - Working with enums and pattern matching.
 
-// MARK: Common Mistakes
+
+// MARK: 4.7 Common Mistakes
 /// Avoid unnecessary force unwrapping:
 // let name = username!
 
@@ -746,7 +857,7 @@ guard let token else {
 performTransfer()
 
 
-// MARK: - Summary
+// MARK: 4.8 Part 4 Summary
 /*
 Optional Binding
 ────────────────────────────
