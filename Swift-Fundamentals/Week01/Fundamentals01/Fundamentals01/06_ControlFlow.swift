@@ -588,33 +588,17 @@ func demoReturn() {
 
 // MARK: 3.4 Part 2 & 3 Summary (Loops & Control Statements)
 /*
-for-in
-────────────────────────────
-- Preferred loop in Swift.
-- Best for collections.
-- Safe and readable.
+for-in - Preferred loop in Swift, best for collections, and safe and readable.
 
-while
-────────────────────────────
-- Unknown number of iterations.
-- Retry and polling.
+while - Unknown number of iterations (Retry and polling).
 
-repeat-while
-────────────────────────────
-- Executes at least once.
-- Rarely used.
+repeat-while - Executes at least once (rarely used).
 
-break
-────────────────────────────
-- Immediately exits the loop.
+break - Immediately exits the loop.
 
-continue
-────────────────────────────
-- Skips the current iteration.
+continue - Skips the current iteration.
 
-return
-────────────────────────────
-- Exits the entire enclosing function immediately.
+return - Exits the entire enclosing function immediately.
 
 Rule of Thumb
 ────────────────────────────
