@@ -770,8 +770,17 @@ enum AuthState {
     case failure(Error)
 }
 
-let authState = AuthState.success("John")
-if case let .success(username) = authState {
+// Scenario 1: `authState` is `.loading`
+let state1 = AuthState.loading
+if case let .success(username) = state1 {
+    // ✖️ not running (because the case `.loading`, not `.success`)
+    print(username)
+}
+
+// Scenario 2: `authState` is `.success("John")`
+let state2 = AuthState.success("John")
+if case let .success(username) = state2 {
+    // ✔️ run! Case match with `.success`, and `"John"` automatic store into `username`
     print("Logged in as:", username)
 }
 
@@ -786,8 +795,81 @@ func handleLogin(state: AuthState) {
     print("Continue with:", username)
 }
 
+// MARK: 4.6 `guard` Exit Control Statements: `continue`, `break`, `return`, & `throw`
+/// Every `guard` statement MUST exit its current scope in the `else` block using one of these 4 keywords:
+///
+/// 1. `continue` (Inside a loop)
+///    - Skips the CURRENT iteration and jumps directly to the next item in the loop.
+/// 2. `break` (Inside a loop or switch)
+///    - Terminates the ENTIRE loop immediately, then continues executing code AFTER the loop.
+/// 3. `return` (Inside a function or closure)
+///    - Exits the ENTIRE enclosing function normally (code after the loop will NOT run).
+/// 4. `throw` (Inside a `throws` function)
+///    - Exits the ENTIRE enclosing function immediately and reports a specific `Error` to the caller.
 
-// MARK: 4.6 Engineering Perspective
+
+// Unified Example Combining All Four
+enum BatchError: Error {
+    case unauthorized
+}
+
+func processTransactions(token: String?, rawAmounts: [Double?]) throws {
+    // 1. `throw` — Missing required auth token -> stops function & throws an error
+    guard let token, !token.isEmpty else {
+        throw BatchError.unauthorized
+    }
+
+    for amount in rawAmounts {
+        // 2. `continue` — Nil item -> skips ONLY this item, moves to the next item
+        guard let amount else {
+            print("Skipped nil entry")
+            continue
+        }
+
+        // 3. `return` — Critical fraud trigger (0) -> exits the ENTIRE function immediately
+        guard amount != 0 else {
+            print("Zero-amount fraud detected. Aborting entire function.")
+            return
+        }
+
+        // 4. `break` — Negative number -> stops the LOOP, then runs code after the loop
+        guard amount > 0 else {
+            print("Corrupt negative data (\(amount)). Stopping loop.")
+            break
+        }
+
+        print("Processed: \(amount)")
+    }
+
+    // Runs after loop finishes naturally or via `break` (NEVER runs if `return` or `throw` triggered)
+    print("Batch finished.")
+}
+
+
+// Case-by-Case Output Simulation
+
+// Case A: `throw` triggered (token is nil)
+try? processTransactions(token: nil, rawAmounts: [100, 200])
+// Output: (Nothing printed; throws `BatchError.unauthorized` immediately)
+
+// Case B: `continue` and `break` triggered
+try? processTransactions(token: "VALID_TOKEN", rawAmounts: [100, nil, 250, -50, 500])
+// Output:
+// Processed: 100.0
+// Skipped nil entry
+// Processed: 250.0
+// Corrupt negative data (-50.0). Stopping loop.
+// Batch finished.        <-- Runs because `break` only exited the loop, not the function! (500 is skipped)
+
+// Case C: `return` triggered (amount is 0)
+try? processTransactions(token: "VALID_TOKEN", rawAmounts: [100, 0, 250])
+// Output:
+// Processed: 100.0
+// Zero-amount fraud detected. Aborting entire function.
+// ("Batch finished." is NOT printed because `return` exited the entire function!)
+
+
+// MARK: 4.7 Engineering Perspective
 /// Prefer `if let` when:
 /// - Both success and failure paths are meaningful.
 /// - The value is only needed inside a specific block.
@@ -805,7 +887,7 @@ func handleLogin(state: AuthState) {
 /// - Working with enums and pattern matching.
 
 
-// MARK: 4.7 Common Mistakes
+// MARK: 4.8 Common Mistakes
 /// Avoid unnecessary force unwrapping:
 // let name = username!
 
@@ -841,7 +923,7 @@ guard let token else {
 performTransfer()
 
 
-// MARK: 4.8 Part 4 Summary
+// MARK: 4.9 Part 4 Summary
 /*
 Optional Binding
 ────────────────────────────
