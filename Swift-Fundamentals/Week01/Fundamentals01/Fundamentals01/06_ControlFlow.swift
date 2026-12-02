@@ -677,6 +677,23 @@ func submitTransfer(token: String?) {
 }
 /// After the guard succeeds, `token` remains available throughout the rest of the function.
 
+// 1. `guard let` STYLE -> The block inside `else` handles the FAILURE CASE (what we do NOT want)
+guard let token, !token.isEmpty else {
+    // ✖️ FAILURE CASE (enters here if token is nil or empty)
+    return
+}
+// ✔️ SUCCESS CASE (continues downward if valid)
+processTransfer(token)
+
+
+// 2. `if let` STYLE -> The block inside `if` handles the SUCCESS CASE (what we WANT)
+if let token, !token.isEmpty {
+    // ✔️ SUCCESS CASE (enters here if token exists and is not empty)
+    processTransfer(token)
+} else {
+    // ✖️ FAILURE CASE (optional, enters here if token is nil or empty)
+}
+
 // MARK: Why `guard`?
 /// `guard` is especially useful for validating prerequisites at the beginning of a function. It prevents deeply nested `if` statements.
 func processPayment(token: String?, amount: Decimal?, accountID: String?) {
